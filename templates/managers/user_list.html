@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/manager_users.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="users-wrapper">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon"><i class="bi bi-briefcase"></i></span>
+            <span>WINSTYLE</span>
+            <small>Com App</small>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{% url 'core:manager_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+            <li><a href="{% url 'core:manager_export' %}"><i class="bi bi-file-earmark-excel"></i> Exporter</a></li>
+            <li class="active"><a href="{% url 'core:user_list' %}"><i class="bi bi-people"></i> Utilisateurs</a></li>
+            <li><a href="{% url 'core:settings' %}"><i class="bi bi-gear"></i> Paramètres</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="{% url 'core:logout' %}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="users-header">
+            <div class="header-left">
+                <button class="btn btn-outline-secondary d-md-none" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1>Gestion des utilisateurs</h1>
+                <span class="greeting">Bonjour, {{ user.first_name|default:user.email }}</span>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" id="addUserBtn" data-bs-toggle="modal" data-bs-target="#userModal">
+                    <i class="bi bi-plus-lg"></i> Ajouter un utilisateur
+                </button>
+                <div class="user-avatar">
+                    <span>{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Liste des utilisateurs -->
+        <div class="card users-card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Nom</th>
+                                <th>Prénoms</th>
+                                <th>Rôle</th>
+                                <th>Clients</th>
+                                <th>Date d'inscription</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>{{ u.email }}</td>
+                                <td>{{ u.last_name|default:"-" }}</td>
+                                <td>{{ u.first_name|default:"-" }}</td>
+                                <td>
+                                    {% if u.groups.all %}
+                                        {% for group in u.groups.all %}
+                                            <span class="badge bg-primary">{{ group.name }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">Commercial</span>
+                                    {% endif %}
+                                    {% if u.is_superuser %}
+                                        <span class="badge bg-danger">Superuser</span>
+                                    {% endif %}
+                                    {% if u == request.user %}
+                                        <span class="badge bg-info text-white">Vous</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ u.total_clients|default:0 }}</td>
+                                <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary edit-user" data-id="{{ u.id }}">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    {% if u.id != request.user.id %}
+                                    <button class="btn btn-sm btn-outline-danger delete-user" data-id="{{ u.id }}" data-name="{{ u.get_full_name|default:u.email }}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">Aucun utilisateur trouvé</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal Add/Edit User -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userModalLabel">Ajouter un utilisateur</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" id="userId">
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label">Prénoms *</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label">Nom *</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe <span id="passwordLabel">*</span></label>
+                        <input type="password" class="form-control" id="password" name="password">
+                        <small class="text-muted" id="passwordHelp">Laissez vide pour ne pas modifier</small>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password_confirm" class="form-label">Confirmer le mot de passe</label>
+                        <input type="password" class="form-control" id="password_confirm" name="password_confirm">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rôle</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="role" id="role_commercial" value="commercial" checked>
+                                <label class="form-check-label" for="role_commercial">Commercial</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="role" id="role_responsable" value="responsable">
+                                <label class="form-check-label" for="role_responsable">Responsable</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_staff" name="is_staff">
+                        <label class="form-check-label" for="is_staff">Accès à l'administration</label>
+                    </div>
+                    <div class="mt-3 d-flex justify-content-end">
+                        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary" id="submitUserBtn">
+                            <span id="submitSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            <span id="submitText">Enregistrer</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Delete Confirmation -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur <strong id="deleteUserName"></strong> ?</p>
+                <p class="text-muted small">Cette action est irréversible.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <span id="deleteSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle sidebar
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+            });
+        }
+
+        // ========== AJOUT / MODIFICATION ==========
+        const userForm = document.getElementById('userForm');
+        const userModal = new bootstrap.Modal(document.getElementById('userModal'));
+        const submitBtn = document.getElementById('submitUserBtn');
+        const submitSpinner = document.getElementById('submitSpinner');
+        const submitText = document.getElementById('submitText');
+        const modalTitle = document.getElementById('userModalLabel');
+        const userIdInput = document.getElementById('userId');
+        const passwordHelp = document.getElementById('passwordHelp');
+        const passwordLabel = document.getElementById('passwordLabel');
+
+        // Bouton Ajouter
+        document.getElementById('addUserBtn').addEventListener('click', function() {
+            userForm.reset();
+            userIdInput.value = '';
+            modalTitle.textContent = 'Ajouter un utilisateur';
+            submitText.textContent = 'Ajouter';
+            passwordHelp.textContent = 'Le mot de passe est obligatoire pour la création.';
+            passwordLabel.textContent = '*';
+            document.getElementById('password').required = true;
+            document.getElementById('password_confirm').required = true;
+            document.getElementById('is_staff').checked = false;
+            document.querySelector('input[name="role"][value="commercial"]').checked = true;
+            // Réinitialiser les erreurs
+            userForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+            userForm.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
+            userForm.action = "{% url 'core:user_add' %}";
+            userModal.show();
+        });
+
+        // Boutons Modifier
+        document.querySelectorAll('.edit-user').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const userId = this.dataset.id;
+                // Récupérer les données via AJAX
+                fetch(`/manager/users/edit/${userId}/`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Erreur réseau');
+                    return response.text();
+                })
+                .then(html => {
+                    // Extraire les données du formulaire
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const form = doc.querySelector('#userForm');
+                    if (form) {
+                        userIdInput.value = userId;
+                        document.getElementById('email').value = form.querySelector('[name="email"]').value;
+                        document.getElementById('first_name').value = form.querySelector('[name="first_name"]').value;
+                        document.getElementById('last_name').value = form.querySelector('[name="last_name"]').value;
+                        document.getElementById('is_staff').checked = form.querySelector('[name="is_staff"]').checked;
+                        const role = form.querySelector('[name="role"]:checked');
+                        if (role) {
+                            document.querySelector(`input[name="role"][value="${role.value}"]`).checked = true;
+                        }
+                        // Mode modification : mot de passe optionnel
+                        document.getElementById('password').required = false;
+                        document.getElementById('password_confirm').required = false;
+                        passwordHelp.textContent = 'Laissez vide pour ne pas modifier.';
+                        passwordLabel.textContent = '';
+                        modalTitle.textContent = 'Modifier l\'utilisateur';
+                        submitText.textContent = 'Mettre à jour';
+                        // Réinitialiser les erreurs
+                        userForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+                        userForm.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
+                        userForm.action = `/manager/users/edit/${userId}/`;
+                        userModal.show();
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    showToast('Erreur lors du chargement des données', 'danger');
+                });
+            });
+        });
+
+        // Soumission du formulaire
+        userForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Valider le mot de passe en création
+            const isAdd = this.action.includes('add');
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('password_confirm').value;
+            
+            if (isAdd && !password) {
+                showError('password', 'Le mot de passe est obligatoire.');
+                return;
+            }
+            if (password && password !== passwordConfirm) {
+                showError('password_confirm', 'Les mots de passe ne correspondent pas.');
+                return;
+            }
+
+            const formData = new FormData(this);
+            submitBtn.disabled = true;
+            submitSpinner.classList.remove('d-none');
+            submitText.textContent = 'Enregistrement...';
+
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                submitBtn.disabled = false;
+                submitSpinner.classList.add('d-none');
+                submitText.textContent = this.action.includes('add') ? 'Ajouter' : 'Mettre à jour';
+
+                if (data.success) {
+                    userModal.hide();
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    // Afficher les erreurs
+                    const errors = data.errors;
+                    for (let field in errors) {
+                        showError(field, errors[field].join(' '));
+                    }
+                }
+            })
+            .catch(() => {
+                submitBtn.disabled = false;
+                submitSpinner.classList.add('d-none');
+                submitText.textContent = this.action.includes('add') ? 'Ajouter' : 'Mettre à jour';
+                showToast('Erreur réseau', 'danger');
+            });
+        });
+
+        function showError(field, message) {
+            const input = document.getElementById(field);
+            if (input) {
+                input.classList.add('is-invalid');
+                const feedback = input.nextElementSibling;
+                if (feedback && feedback.classList.contains('invalid-feedback')) {
+                    feedback.textContent = message;
+                }
+            }
+        }
+
+        // ========== SUPPRESSION ==========
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        let deleteUserId = null;
+
+        document.querySelectorAll('.delete-user').forEach(btn => {
+            btn.addEventListener('click', function() {
+                deleteUserId = this.dataset.id;
+                document.getElementById('deleteUserName').textContent = this.dataset.name;
+                deleteModal.show();
+            });
+        });
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            const btn = this;
+            const spinner = document.getElementById('deleteSpinner');
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+
+            fetch(`/manager/users/delete/${deleteUserId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+                if (data.success) {
+                    deleteModal.hide();
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.error || 'Erreur lors de la suppression', 'danger');
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+                showToast('Erreur réseau', 'danger');
+            });
+        });
+
+        // Toast notification
+        function showToast(message, type) {
+            const toastContainer = document.querySelector('.toast-container') || createToastContainer();
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type} border-0 show`;
+            toast.role = 'alert';
+            toast.innerHTML = `<div class="d-flex"><div class="toast-body">${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(container);
+            return container;
+        }
+    });
+</script>
+{% endblock %}

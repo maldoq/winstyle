@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/manager.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon"><i class="bi bi-briefcase"></i></span>
+            <span>WINSTYLE</span>
+            <small>Com App</small>
+        </div>
+        <ul class="sidebar-nav">
+            <li class="active"><a href="{% url 'core:manager_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+            <li><a href="{% url 'core:manager_export' %}"><i class="bi bi-file-earmark-excel"></i> Exporter</a></li>
+            <li><a href="{% url 'core:user_list' %}"><i class="bi bi-people"></i> Utilisateurs</a></li>
+            <li><a href="{% url 'core:settings' %}"><i class="bi bi-gear"></i> Paramètres</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="{% url 'core:logout' %}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="btn btn-outline-secondary d-md-none" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1>Dashboard Responsable</h1>
+                <span class="greeting">Bonjour, {{ user.first_name|default:user.email }}</span>
+            </div>
+            <div class="header-right">
+                <div class="user-avatar">
+                    <span>{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistiques globales -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <i class="bi bi-people"></i>
+                <span class="stat-value">{{ total }}</span>
+                <label>Total clients</label>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-calendar-week"></i>
+                <span class="stat-value">{{ last_30 }}</span>
+                <label>30 derniers jours</label>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-calendar-range"></i>
+                <span class="stat-value">{{ last_60 }}</span>
+                <label>2 derniers mois</label>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-box"></i>
+                <span class="stat-value">{{ normal }}</span>
+                <label>Kit normal</label>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-plus-circle"></i>
+                <span class="stat-value">{{ supplements }}</span>
+                <label>Kit + suppléments</label>
+            </div>
+        </section>
+
+        <!-- Classement des commerciaux -->
+        <section class="ranking-section">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-trophy"></i> Classement des commerciaux</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-hover ranking-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Commercial</th>
+                                <th>Clients ajoutés</th>
+                                <th>Ce mois</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for commercial in top_commerciaux %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ commercial.nom_complet }}</td>
+                                <td>{{ commercial.total }}</td>
+                                <td>0</td> <!-- Vous pouvez ajouter le compteur du mois si nécessaire -->
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center">Aucun commercial</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Liste de tous les clients -->
+        <section class="client-list-section">
+            <h4><i class="bi bi-list-ul"></i> Tous les clients</h4>
+            <div class="table-responsive">
+                <table class="table table-hover" id="clientTable">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prénoms</th>
+                            <th>École</th>
+                            <th>Filière</th>
+                            <th>Téléphone</th>
+                            <th>Commande</th>
+                            <th>Lieu livraison</th>
+                            <th>Date</th>
+                            <th>Commercial</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %}
+                        <tr>
+                            <td>{{ client.nom }}</td>
+                            <td>{{ client.prenoms }}</td>
+                            <td>{{ client.ecole.nom }}</td>
+                            <td>{{ client.filiere.nom }}</td>
+                            <td>{{ client.telephone }}</td>
+                            <td>{{ client.get_commande_display }}</td>
+                            <td>{{ client.get_lieu_livraison_display }}</td>
+                            <td>{{ client.date_ajout|date:"d/m/Y" }}</td>
+                            <td>{{ client.commercial.get_full_name|default:client.commercial.email }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" title="Consulter"><i class="bi bi-eye"></i></button>
+                                <button class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="bi bi-pencil"></i></button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center">Aucun client trouvé</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+            });
+        }
+    });
+</script>
+{% endblock %}

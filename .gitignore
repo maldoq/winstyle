@@ -1,0 +1,156 @@
+# =======================
+# Fichiers générés par Python
+# =======================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# =======================
+# Environnement virtuel
+# =======================
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+pythonenv*
+.venv/
+virtualenv/
+
+# =======================
+# Base de données SQLite (locale)
+# =======================
+*.sqlite3
+*.db
+db.sqlite3
+db.sqlite3-journal
+
+# =======================
+# Fichiers de logs
+# =======================
+*.log
+logs/
+*.pid
+
+# =======================
+# Fichiers de cache
+# =======================
+*.cache
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# =======================
+# Django : fichiers collectés (production)
+# =======================
+staticfiles/
+static_root/
+media/
+media_root/
+
+# Mais on garde le dossier static/ source (avec vos CSS/JS)
+!static/
+
+# =======================
+# Migrations (optionnel : commenter si vous les versionnez)
+# =======================
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# =======================
+# Fichiers de configuration locaux
+# =======================
+.env
+.env.local
+.env.production
+settings_local.py
+local_settings.py
+*.local
+config/credentials.json
+
+# =======================
+# Fichiers de l'IDE / OS
+# =======================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+*.code-workspace
+*.iml
+*.ipr
+*.iws
+
+# =======================
+# Fichiers de tests
+# =======================
+*.cover
+coverage.xml
+nosetests.xml
+pytest-coverage.txt
+
+# =======================
+# Fichiers de déploiement / paquets
+# =======================
+*.egg-info/
+*.egg
+dist/
+build/
+develop-eggs/
+downloads/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+*.whl
+
+# =======================
+# Fichiers temporaires de l'OS
+# =======================
+*.tmp
+*.temp
+*~
+
+# =======================
+# Raccourcis : si vous utilisez un fichier .env dans le projet
+# =======================
+.env.*
+
+# =======================
+# Si vous utilisez un dossier 'secrets' (ne pas versionner)
+# =======================
+secrets/
+credentials/
+
+# =======================
+# Fichiers de sauvegarde automatique de certains outils
+# =======================
+*.bak
+*.orig
+*.rej
+*.patch
+
+# =======================
+# Si vous utilisez Docker
+# =======================
+docker-compose.override.yml
+*.pid
+docker/.env
+
+# =======================
+# Si vous utilisez un outil de qualité de code
+# =======================
+.flake8
+.pylintrc
+.mypy.ini

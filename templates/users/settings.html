@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/settings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="settings-wrapper">
+    <!-- Sidebar adaptée au rôle -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon"><i class="bi bi-briefcase"></i></span>
+            <span>WINSTYLE</span>
+            <small>Com App</small>
+        </div>
+        <ul class="sidebar-nav">
+            {% if is_manager %}
+                <li><a href="{% url 'core:manager_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+                <li><a href="{% url 'core:manager_export' %}"><i class="bi bi-file-earmark-excel"></i> Exporter</a></li>
+            {% else %}
+                <li><a href="{% url 'core:dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+            {% endif %}
+            <li class="active"><a href="{% url 'core:settings' %}"><i class="bi bi-gear"></i> Paramètres</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="{% url 'core:logout' %}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="settings-header">
+            <div class="header-left">
+                <button class="btn btn-outline-secondary d-md-none" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1>Paramètres</h1>
+                <span class="greeting">Bonjour, {{ user.first_name|default:user.email }}</span>
+            </div>
+            <div class="header-right">
+                <div class="user-avatar">
+                    <span>{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="settings-grid">
+            <!-- Carte : Informations personnelles -->
+            <div class="card profile-card">
+                <div class="card-header">
+                    <h5 class="card-title"><i class="bi bi-person-circle"></i> Informations personnelles</h5>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="info-label">Nom</span>
+                        <span class="info-value">{{ user.last_name|default:"Non renseigné" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Prénoms</span>
+                        <span class="info-value">{{ user.first_name|default:"Non renseigné" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ user.email }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Rôle</span>
+                        <span class="info-value">
+                            {% if is_manager %}
+                                <span class="badge bg-primary">Responsable</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Commercial</span>
+                            {% endif %}
+                            {% if user.is_superuser %}
+                                <span class="badge bg-danger">Superutilisateur</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Date d'inscription</span>
+                        <span class="info-value">{{ user.date_joined|date:"d/m/Y à H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte : Statistiques personnelles -->
+            <div class="card stats-card">
+                <div class="card-header">
+                    <h5 class="card-title"><i class="bi bi-bar-chart"></i> 
+                        {% if is_manager %}Statistiques globales{% else %}Mes statistiques{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid-mini">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ total }}</span>
+                            <span class="stat-label">Total clients</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ this_month }}</span>
+                            <span class="stat-label">Ce mois</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ this_week }}</span>
+                            <span class="stat-label">Cette semaine</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ normal }}</span>
+                            <span class="stat-label">Kit normal</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ supplements }}</span>
+                            <span class="stat-label">Avec suppléments</span>
+                        </div>
+                    </div>
+                    {% if is_manager %}
+                        <p class="text-muted small mt-2">Ces statistiques concernent l'ensemble des clients.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte : Sécurité -->
+        <div class="card security-card">
+            <div class="card-header">
+                <h5 class="card-title"><i class="bi bi-shield-lock"></i> Sécurité</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Modifiez votre mot de passe pour sécuriser votre compte.</p>
+                <button class="btn btn-outline-primary" id="changePasswordBtn">
+                    <i class="bi bi-key"></i> Modifier le mot de passe
+                </button>
+            </div>
+        </div>
+
+        <!-- Bouton Déconnexion -->
+        <div class="logout-section">
+            <a href="{% url 'core:logout' %}" class="btn btn-outline-danger logout-btn">
+                <i class="bi bi-box-arrow-right"></i> Déconnexion
+            </a>
+            <p class="text-muted small mt-2">Vous serez redirigé vers la page de connexion.</p>
+        </div>
+    </main>
+</div>
+
+<!-- Modale de changement de mot de passe (simple placeholder) -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Changer le mot de passe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Pour changer votre mot de passe, contactez l'administrateur ou utilisez la fonction de récupération.</p>
+                <p class="text-muted small">Cette fonctionnalité sera disponible prochainement.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle sidebar
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+            });
+        }
+
+        // Modale changement de mot de passe
+        const changeBtn = document.getElementById('changePasswordBtn');
+        if (changeBtn) {
+            changeBtn.addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+                modal.show();
+            });
+        }
+    });
+</script>
+{% endblock %}

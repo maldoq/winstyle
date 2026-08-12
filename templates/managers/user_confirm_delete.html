@@ -1,0 +1,16 @@
+{% load static %}
+<div class="modal-header">
+    <h5 class="modal-title">Confirmer la suppression</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <p>Êtes-vous sûr de vouloir supprimer l'utilisateur <strong>{{ user.get_full_name|default:user.email }}</strong> ?</p>
+    <p class="text-muted small">Cette action est irréversible.</p>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+        <span id="deleteSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+        Supprimer
+    </button>
+</div>

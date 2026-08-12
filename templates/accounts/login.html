@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block content %}
+<div class="login-container">
+    <div class="left-panel">
+        <div class="branding">
+            <div class="logo">WINSTYLE</div>
+            <div class="app-name">Com App</div>
+            <p class="slogan">La plateforme simple et efficace pour gérer vos nouveaux clients.</p>
+        </div>
+        <div class="decorative-shapes"></div>
+    </div>
+    <div class="right-panel">
+        <div class="login-card">
+            <h2>Connexion</h2>
+            <p class="subtitle">Connectez-vous à votre espace</p>
+            <form method="post" action="{% url 'core:login' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="votre@email.com" required>
+                </div>
+                <div class="mb-3 password-field">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                    <span class="toggle-password" onclick="togglePassword()"><i class="bi bi-eye"></i></span>
+                </div>
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="{% static 'js/login.js' %}"></script>
+{% endblock %}

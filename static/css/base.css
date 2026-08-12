@@ -1,0 +1,26 @@
+:root {
+    --primary: #F05302;
+    --bg-light: #F7F7F7;
+    --white: #FFFFFF;
+    --text-dark: #212529;
+    --text-muted: #6c757d;
+}
+body { background: var(--bg-light); font-family: 'Segoe UI', system-ui, sans-serif; }
+.sidebar { background: var(--white); box-shadow: 2px 0 10px rgba(0,0,0,0.05); }
+.sidebar-brand { color: var(--primary); }
+.btn-primary { background: var(--primary); border: none; }
+.btn-primary:hover { background: #d94a02; }
+
+#newEcoleGroup, #newFiliereGroup {
+    margin-top: 0.5rem;
+}
+#newEcoleGroup .input-group, #newFiliereGroup .input-group {
+    width: 100%;
+}
+#newEcoleGroup .invalid-feedback, #newFiliereGroup .invalid-feedback {
+    display: none;
+    margin-top: 0.2rem;
+}
+#newEcoleGroup .invalid-feedback.show, #newFiliereGroup .invalid-feedback.show {
+    display: block;
+}
